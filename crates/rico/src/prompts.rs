@@ -777,7 +777,12 @@ fn icon_number_inner(code: u32, a: u8, b: u8) -> i32 {
     // scrolls lists: the radio menu's tabs (asked as it opens), the phone's messages. Its cap is the
     // scroll wheel, except in a minigame, where the mouse moved is the stick.
     let minigame = crate::keyboard_events::IN_MINIGAME.load(std::sync::atomic::Ordering::Relaxed);
-    if code == 0x3013 && (a | b) & 1 == 0 && (crate::keyboard_events::vehicle_wheel_up() || !minigame) {
+    // On a controller it is the stick's own picture, as every other prompt.
+    if !crate::keyboard_events::pad_first()
+        && code == 0x3013
+        && (a | b) & 1 == 0
+        && (crate::keyboard_events::vehicle_wheel_up() || !minigame)
+    {
         let cap = key_cap_number("<WHEELUD>");
         if cap >= 0 {
             return cap;
